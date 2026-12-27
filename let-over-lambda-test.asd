@@ -1,30 +1,33 @@
-;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: LET-OVER-LAMBDA-TEST-ASD; Base: 10 -*-
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-USER; Base: 10 -*-
 ;;;; file: let-over-lambda-test.asd
 
-(in-package :cl-user)
+;;;; Copyright (c) 2015--2026, the LET-OVER-LAMBDA Authors.
+;;;; Released under the BSD License (BSD Simplified).  See LICENSE.
 
-(defpackage let-over-lambda-test-asd
-  (:use :cl :asdf))
+;;;; The cl-falsify test suite for LET-OVER-LAMBDA.  Run it with
+;;;;   (asdf:test-system "let-over-lambda")
+;;;; cl-falsify is in Quicklisp from its 2026-12-26 dist.
 
-(in-package :let-over-lambda-test-asd)
-
-(defsystem #:let-over-lambda-test
+(asdf:defsystem #:let-over-lambda-test
   :serial t
-  :version "1.0.1"
-  :description "The test code for Let Over Lambda."
-  :author "André Miranda <andremiramor@gmail.com>"
+  :version "1.1.0"
+  :description "The cl-falsify test suite for LET-OVER-LAMBDA."
+  :author "the LET-OVER-LAMBDA Authors"
   :maintainer "\"the Phoeron\" Colin J.E. Lupton <sysop@thephoeron.com>"
   :license "BSD Simplified"
   :depends-on (#:let-over-lambda
-               #:prove
-               #:named-readtables)
+               #:cl-ppcre
+               #:named-readtables
+               #:uiop
+               #:cl-falsify)
   :components ((:module "t"
-                :components
-                ((:test-file "let-over-lambda"))))
-
-  :defsystem-depends-on (prove-asdf)
-  :perform (test-op :after (op c)
-                    (funcall (intern #.(string :run-test-system) :prove-asdf) c)
-                    (asdf:clear-system c)))
+                :serial t
+                :components ((:file "package")
+                             (:file "suite")
+                             (:file "known-answers")
+                             (:file "properties")
+                             (:file "hardening"))))
+  :perform (asdf:test-op (op c)
+             (uiop:symbol-call :cl-falsify :test-system "LET-OVER-LAMBDA-TEST:ALL")))
 
 ;; EOF
