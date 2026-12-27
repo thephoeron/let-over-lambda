@@ -309,7 +309,17 @@
     #+cl-ppcre
     (:dispatch-macro-char #\# #\~ #'|#~-reader|)
     (:dispatch-macro-char #\# #\` #'|#`-reader|)
-    (:dispatch-macro-char #\# #\f #'|#f-reader|)))
+    (:dispatch-macro-char #\# #\f #'|#f-reader|))
+
+  ;; Version 1.1.0 renamed the readtable from LOL:LOL-SYNTAX, the name the
+  ;; README and the exports give, to the keyword :LOL-SYNTAX, which broke code
+  ;; that selects it by its old name (issue 19).  Both names now select the
+  ;; same syntax.
+  (named-readtables:defreadtable lol-syntax
+    "The Let Over Lambda reader syntax: the standard syntax with
+FARE-QUASIQUOTE's backquote, plus #\"...\"#, #>, #~, #` and #f.  The keyword
+:LOL-SYNTAX names the same syntax."
+    (:merge :lol-syntax)))
 
 (named-readtables:in-readtable :lol-syntax)
 
