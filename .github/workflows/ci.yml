@@ -1,9 +1,12 @@
-# Run the tests of LET-OVER-LAMBDA (cl-falsify) on seven Common Lisp
+# Run the tests of LET-OVER-LAMBDA (cl-falsify) on six Common Lisp
 # implementations on Linux, each installed from its most recent binary release.
 # Each implementation is a job of its own, so each shows its own result. The job
 # for SBCL decides whether the run passes: the others have continue-on-error, so
 # that a failure there shows on that job and doesn't fail the run. The SBCL job
 # also loads the Quicklisp systems that depend on LET-OVER-LAMBDA.
+#
+# CMUCL 21f is left out: named-readtables, through mgl-pax, needs package-local
+# nicknames, which it lacks (issue 21).
 #
 # It runs when Lisp source, a system definition or the CI itself changes, on a
 # push to master and on a pull request, and whenever it is started by hand.
@@ -35,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
+        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp]
     steps:
       - name: Check out let-over-lambda
         uses: actions/checkout@v4
