@@ -1,0 +1,76 @@
+# Run the tests of LET-OVER-LAMBDA (cl-falsify) on seven Common Lisp
+# implementations on Linux, each installed from its most recent binary release.
+# Each implementation is a job of its own, so each shows its own result. The job
+# for SBCL decides whether the run passes: the others have continue-on-error, so
+# that a failure there shows on that job and doesn't fail the run. The SBCL job
+# also loads the Quicklisp systems that depend on LET-OVER-LAMBDA.
+#
+# It runs when Lisp source, a system definition or the CI itself changes, on a
+# push to master and on a pull request, and whenever it is started by hand.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+    paths: ['**.lisp', '**.asd', '.github/workflows/**', '.github/ci/**']
+  pull_request:
+    paths: ['**.lisp', '**.asd', '.github/workflows/**', '.github/ci/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer commit on a pull request cancels the run still going for an older one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: ${{ matrix.lisp }}
+    runs-on: ubuntu-24.04
+    continue-on-error: ${{ matrix.lisp != 'sbcl' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
+    steps:
+      - name: Check out let-over-lambda
+        uses: actions/checkout@v4
+
+      - name: Install ${{ matrix.lisp }}
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        run: bash "$GITHUB_WORKSPACE/.github/ci/install-${{ matrix.lisp }}.sh"
+
+      # cl-falsify is in Quicklisp from its 2026-12-26 dist.
+      - name: Install Quicklisp
+        timeout-minutes: 5
+        run: |
+          curl -sSfLO https://beta.quicklisp.org/quicklisp.lisp
+          echo "4a7a5c2aebe0716417047854267397e24a44d0cce096127411e9ce9ccfeb2c17  quicklisp.lisp" | sha256sum -c -
+          run-lisp .github/ci/install-quicklisp.lisp 2>&1 | tee quicklisp.log
+          grep -qx 'QUICKLISP-INSTALLED' quicklisp.log
+
+      - name: Run the tests
+        timeout-minutes: 20
+        run: |
+          run-lisp .github/ci/run-tests.lisp 2>&1 | tee test.log
+          grep -qx 'LET-OVER-LAMBDA-TESTS-PASSED' test.log
+
+      - name: Load the Quicklisp systems that depend on let-over-lambda
+        if: matrix.lisp == 'sbcl'
+        timeout-minutes: 15
+        run: run-lisp .github/ci/load-dependents.lisp
+
+      - name: Summarize
+        if: always()
+        run: |
+          {
+            grep -m1 '^IMPLEMENTATION:' test.log 2>/dev/null || echo "IMPLEMENTATION: not reached"
+            grep -m1 '^CL-FALSIFY-VERSION:' test.log 2>/dev/null || true
+            grep '^cl-falsify: ' test.log 2>/dev/null || true
+            if grep -qx 'LET-OVER-LAMBDA-TESTS-PASSED' test.log 2>/dev/null; then echo "Result: passed"; else echo "Result: failed"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
