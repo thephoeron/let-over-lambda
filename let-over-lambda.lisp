@@ -36,6 +36,8 @@
 ;; - DEFMACRO/G! and DEFUN! declare their gensym variables ignorable
 ;; - #> ends at its terminator when the source has CR LF line endings
 ;; - NLET-TAIL no longer binds a variable it never uses
+;; - #~ reads to the end of the text without END-OF-FILE
+;; - SORTF's template has no #n= labels, so it reads on CLISP
 ;; - Docstrings on the exported definitions
 
 ;; Safety feature for SBCL>=v1.2.2
@@ -290,10 +292,10 @@ may stand for the slash."
           (segment-reader stream
                           (read-char stream)
                           1)
-          (coerce (loop for c = (read-char stream)
-                     while (alpha-char-p c)
+          (coerce (loop for c = (read-char stream nil nil)
+                     while (and c (alpha-char-p c))
                      collect c
-                     finally (unread-char c stream))
+                     finally (when c (unread-char c stream)))
                   'string)))
         ((char= mode-char #\s)
          (subst-mode-ppcre-lambda-form
@@ -638,11 +640,11 @@ COMPARATOR is false for each place and the one before it."
   (if places
     `(tagbody
        ,@(mapcar
-           #`(let ((,g!a #1=,(nth (car a1) places))
-                   (,g!b #2=,(nth (cadr a1) places)))
+           #`(let ((,g!a ,(nth (car a1) places))
+                   (,g!b ,(nth (cadr a1) places)))
                (if (,comparator ,g!b ,g!a)
-                 (setf #1# ,g!b
-                       #2# ,g!a)))
+                 (setf ,(nth (car a1) places) ,g!b
+                       ,(nth (cadr a1) places) ,g!a)))
            (build-batcher-sn (length places))))))
 
 ;;;;;; NEW CODE FOR ANTIWEB
