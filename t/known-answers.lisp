@@ -183,10 +183,11 @@
 
 (deftest sharp-quote-known-answers
     (:suite known-answers
-     :claim "#\"...\"# reads a string with no escapes, and nests (the 1.1.0 Prove test)")
+     :claim "#\"...\"# reads a string with no escapes, keeps a # that opens nothing, and nests (the 1.1.0 Prove test)")
   (expect-equal "Contains \" and \\." (lol-read "#\"Contains \" and \\.\"#"))
   (expect-equal "a #\"b\"# c" (lol-read "#\"a #\"b\"# c\"#"))
-  (expect-equal "" (lol-read "#\"\"#")))
+  (expect-equal "" (lol-read "#\"\"#"))
+  (expect-equal "a#b ## c" (lol-read "#\"a#b ## c\"#")))
 
 (deftest heredoc-known-answers
     (:suite known-answers
@@ -340,13 +341,16 @@
 
 (deftest fformat-agrees-with-format
     (:suite known-answers
-     :claim "FFORMAT, called and compiled, returns what FORMAT returns for a NIL or stream destination written in the call")
+     :claim "FFORMAT, called and compiled, returns what FORMAT returns for a NIL or stream destination written in the call, and a control string given at run time")
   (let ((compiled (compile nil '(lambda (x y) (lol:fformat nil "~A-~A" x y))))
         (to-stream (compile nil '(lambda (x) (with-output-to-string (s) (lol:fformat s "<~A>" x))))))
     (expect-equal "1-2" (funcall compiled 1 2))
     (expect-equal "<1>" (funcall to-stream 1))
     (expect-equal "1-2" (lol:fformat nil "~A-~A" 1 2))
-    (expect-equal "1-2" (funcall #'lol:fformat nil "~A-~A" 1 2))))
+    (expect-equal "1-2" (funcall #'lol:fformat nil "~A-~A" 1 2))
+    (expect-equal "1-2" (funcall (compile nil '(lambda (control) (lol:fformat nil control 1 2)))
+                                 "~A-~A")
+                  :description "a control string known only at run time")))
 
 (deftest fformat-compiled-destinations
     (:suite known-answers
