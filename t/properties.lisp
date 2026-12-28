@@ -225,6 +225,17 @@
 
 ;;; IF-MATCH
 
+(deftest pruner-leaves-other-trees-alone
+    (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
+     :claim "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE returns a tree with no IF-MATCH or WHEN-MATCH unchanged, and never adds an atom")
+  (with-factors ((tree (trees 5))
+                 (then (trees 3)))
+    (expect-equal tree (lol:prune-if-match-bodies-from-sub-lexical-scope tree))
+    (let* ((wrapped (list 'lol:if-match (list 'm tree) then tree))
+           (atoms (lol:flatten (lol:prune-if-match-bodies-from-sub-lexical-scope wrapped))))
+      (expect (subsetp atoms (lol:flatten wrapped)))
+      (expect-equal (append '(lol:if-match m) (lol:flatten tree) (lol:flatten tree)) atoms))))
+
 (deftest if-match-binds-the-captures
     (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
      :claim "IF-MATCH's $1 and $2 are the registers CL-PPCRE:SCAN-TO-STRINGS gives, and ELSE runs when it does not match")

@@ -48,9 +48,9 @@
     "IF-MATCH" "WHEN-MATCH")
   "The names of the symbols LET-OVER-LAMBDA 1.1.0 exports.")
 
-(defparameter +unbound-exports+
-  '("PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE")
-  "Exported names that no definition goes with yet.")
+(defparameter +restored-exports+
+  '("FACT" "CHOOSE" "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE")
+  "Exported names that had no definition from 2013 to 1.1.1 and have one again in 1.2.0.")
 
 (defparameter +non-operator-exports+
   '("LOL-SYNTAX" "IT" "THIS" "SELF")
@@ -80,8 +80,7 @@ CLISP 2.49.93 drops those of inline functions."
 (defun operator-exports ()
   "The exported symbols that name a function or macro."
   (loop for name in +exports+
-        unless (or (member name +unbound-exports+ :test #'string=)
-                   (member name +non-operator-exports+ :test #'string=))
+        unless (member name +non-operator-exports+ :test #'string=)
           collect (lol-symbol name)))
 
 (defun semantic-version-p (string)

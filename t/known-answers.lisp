@@ -32,12 +32,12 @@
       (expect (stringp (documentation symbol 'function))
               (format nil "~S has a docstring" symbol)))))
 
-(deftest unbound-exports-are-defined
+(deftest restored-exports-are-functions
     (:suite known-answers
-     :pending "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE is exported but has no definition yet"
-     :claim "Every exported name other than the readtable and the anaphors names a function")
-  (dolist (name +unbound-exports+)
-    (expect (fboundp (lol-symbol name)) name)))
+     :claim "FACT, CHOOSE and PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE, exported with no definition from 2013 to 1.1.1, name functions again")
+  (dolist (name +restored-exports+)
+    (let ((symbol (lol-symbol name)))
+      (expect (and (fboundp symbol) (not (macro-function symbol))) name))))
 
 (deftest fact-and-choose-known-answers
     (:suite known-answers
@@ -417,6 +417,24 @@
 
 (defun %match-def (string)
   (cl-ppcre:scan-to-strings "(d)(e)f" string))
+
+(deftest pruner-known-answers
+    (:suite known-answers
+     :claim "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE removes the THEN part of each IF-MATCH and the body of each WHEN-MATCH, and keeps and prunes their match, string and ELSE parts (issue 3)")
+  (flet ((prune (tree) (lol:prune-if-match-bodies-from-sub-lexical-scope tree)))
+    (expect-equal '(a $1 (lol:if-match (m $2) $4) (lol:when-match (m2 $5)))
+                  (prune '(a $1 (lol:if-match (m $2) $3 $4) (lol:when-match (m2 $5) $6 $7))))
+    (expect-equal '(lol:if-match (m s) (lol:if-match (n $1) $3))
+                  (prune '(lol:if-match (m s) $9 (lol:if-match (n $1) $2 $3)))
+                  :description "an IF-MATCH in an ELSE part is pruned too")
+    (expect-equal '(lol:if-match (m (lol:when-match (n s))) x)
+                  (prune '(lol:if-match (m (lol:when-match (n s) $1)) $2 x))
+                  :description "a WHEN-MATCH in a match form is pruned too")
+    (expect-equal 'x (prune 'x))
+    (expect-equal '(lol:if-match) (prune '(lol:if-match))
+                  :description "a short IF-MATCH form is walked as a list")
+    (expect-equal '(lol:if-match (m s) . $1) (prune '(lol:if-match (m s) . $1)))
+    (expect-equal '(lol:when-match . $1) (prune '(lol:when-match . $1)))))
 
 (deftest if-match-known-answers
     (:suite known-answers

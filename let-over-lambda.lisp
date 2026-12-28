@@ -678,6 +678,29 @@ COMPARATOR is false for each place and the one before it."
                 :end1 1)
        (ignore-errors (parse-integer (subseq (symbol-name s) 1)))))
 
+;; WARNING: Not %100 correct. Removes forms like (... if-match ...) from the
+;; sub-lexical scope even though this isn't an invocation of the macro.
+(defun prune-if-match-bodies-from-sub-lexical-scope (tree)
+  "TREE without the THEN part of each IF-MATCH form in it and the body of each
+WHEN-MATCH form, which bind $1, $2 and so on of their own; the match and the
+string of each, and the ELSE part of each IF-MATCH, stay and are pruned in
+turn.  From Doug Hoyte's production code, with the corrections in issue 3.
+IF-MATCH has not used it since 2015, as its $ variables are symbol macros
+that an inner IF-MATCH shadows."
+  (cond ((atom tree) tree)
+        ((and (eq (car tree) 'if-match)
+              (consp (cdr tree))
+              (consp (cddr tree)))
+         (list* (car tree)
+                (prune-if-match-bodies-from-sub-lexical-scope (cadr tree))
+                (prune-if-match-bodies-from-sub-lexical-scope (cdddr tree))))
+        ((and (eq (car tree) 'when-match)
+              (consp (cdr tree)))
+         (list (car tree)
+               (prune-if-match-bodies-from-sub-lexical-scope (cadr tree))))
+        (t (cons (prune-if-match-bodies-from-sub-lexical-scope (car tree))
+                 (prune-if-match-bodies-from-sub-lexical-scope (cdr tree))))))
+
 (defmacro! if-match ((match-regex str) then &optional else)
   "Call MATCH-REGEX, usually a #~m function, on STR; if it matches, run THEN
 with $1, $2 and so on standing for the captures, else run ELSE.  Using a
