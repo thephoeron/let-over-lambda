@@ -142,7 +142,7 @@ GitHub Actions runs them on Linux for every push and pull request that changes L
 | Clasp | 3.0.1-432 (developers' nightly package) | passes |
 | CLISP | 2.49.93+ (Ubuntu 24.04 package) | passes |
 | CMUCL | 21f | not tested: named-readtables doesn't load on it ([issue 21](https://github.com/thephoeron/let-over-lambda/issues/21)) |
-| LispWorks | 8.1 | not run in CI; see the note on `dlambda` under [Usage](#usage) for 8.1.2 |
+| LispWorks | 8.1.2 (64-bit Windows) | passes, run by hand on 2026-12-28, not in CI; see the note on `dlambda` under [Usage](#usage) |
 
 ## News
 
