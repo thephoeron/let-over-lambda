@@ -10,7 +10,7 @@
 
 (asdf:defsystem #:let-over-lambda-test
   :serial t
-  :version "1.1.1"
+  :version "1.2.0"
   :description "The cl-falsify test suite for LET-OVER-LAMBDA."
   :author "the LET-OVER-LAMBDA Authors"
   :maintainer "\"the Phoeron\" Colin J.E. Lupton <sysop@thephoeron.com>"

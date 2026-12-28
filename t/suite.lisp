@@ -30,7 +30,7 @@
 (defsuite hardening :parent all
   :documentation "Wrong arguments, hostile input and misuse.")
 
-;;; The published API of 1.1.0, which 1.1.1 keeps.
+;;; The published API of 1.1.0, which 1.2.0 keeps.
 
 (defparameter +exports+
   '("LOL-SYNTAX" "MKSTR" "SYMB" "GROUP" "FLATTEN" "FACT" "CHOOSE"

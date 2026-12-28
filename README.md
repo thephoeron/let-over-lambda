@@ -21,7 +21,7 @@ LET-OVER-LAMBDA is in [Quicklisp](https://www.quicklisp.org/beta/):
 
 To use it in a system of your own, add `"let-over-lambda"` to the system's `:depends-on`, and `"named-readtables"` too if your files use its reader syntax (see [The reader syntax](#the-reader-syntax)).
 
-Quicklisp's dist of 2026-12-26 ships version 1.1.0 (its archive of 2023-10-21). Version 1.1.1 fixes the readtable name the next section uses, among other things (see the [changelog](CHANGELOG.md)). Until a Quicklisp dist has 1.1.1, clone this repository into `~/quicklisp/local-projects/`, and the same form loads your copy instead.
+Quicklisp's dist of 2026-12-26 ships version 1.1.0 (its archive of 2023-10-21). Version 1.2.0 fixes the readtable name the next section uses and restores `fact`, `choose` and the `if-match` pruner, among other things (see the [changelog](CHANGELOG.md)). Until a Quicklisp dist has 1.2.0, clone this repository into `~/quicklisp/local-projects/`, and the same form loads your copy instead.
 
 ## Usage
 
@@ -153,7 +153,7 @@ The changes in each version are in the [changelog](CHANGELOG.md).
 - [Jorge Gajon](https://github.com/gajon)
 - [André Miranda](https://github.com/EuAndreh/)
 
-Release 1.1.1 was prepared by Claude (Anthropic's AI model): it reviewed the code, fixed the bugs listed in the [changelog](CHANGELOG.md), and wrote the docstrings, the cl-falsify test suite, the CI and the sections of this README on installing, usage and tests. It was orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains LET-OVER-LAMBDA.
+Release 1.2.0 was prepared by Claude (Anthropic's AI model): it reviewed the code against Doug Hoyte's code for the book and his production code, restored the three exported functions that had no definition, fixed the faults listed in the [changelog](CHANGELOG.md), and wrote the docstrings, the cl-falsify test suite, the CI and the sections of this README on installing, usage and tests. It was orchestrated by "the Phoeron" Colin J.E. Lupton, who maintains LET-OVER-LAMBDA.
 
 ## License
 
