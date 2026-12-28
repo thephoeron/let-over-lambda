@@ -9,11 +9,12 @@ Every name the `let-over-lambda` package exports has an entry on this page,
   a later change to this repository (see
   [What Differs from the Book](differences.md));
 - the **book section** that explains it, on the book's site, where the whole
-  book is free to read;
+  book is free to read; for a name added since the book, the section closest
+  to it, where there is one;
 - what it does and returns, in a few lines;
 - an **example**, run against the library.
 
-The book is the full explanation of each operator, and this page doesn't
+The book explains the operators that come from it, and this page doesn't
 repeat it. The examples run in order in a fresh image, in the package
 `lol-user` of the [front page](index.md) with the readtable
 `lol:lol-syntax`, and give what is shown on SBCL 2.6.11. The package
@@ -23,12 +24,12 @@ repeat it. The examples run in order in a fresh image, in the package
 |---|---|
 | [Utilities](#utilities) | `mkstr`, `symb`, `group`, `flatten`, `fact`, `choose` |
 | [Macro Definers](#macro-definers) | `defmacro/g!`, `defmacro!`, `defun!`, `g!-symbol-p`, `o!-symbol-p`, `o!-symbol-to-g!-symbol` |
-| [Read Macros](#read-macros) | `lol-syntax`, `\|#"-reader\|`, `\|#~-reader\|`, `segment-reader`, `match-mode-ppcre-lambda-form`, `subst-mode-ppcre-lambda-form` |
+| [Read Macros](#read-macros) | `lol-syntax`, <code>&#124;#&quot;-reader&#124;</code>, <code>&#124;#~-reader&#124;</code>, `segment-reader`, `match-mode-ppcre-lambda-form`, `subst-mode-ppcre-lambda-form` |
 | [Regular Expression Matching](#regular-expression-matching) | `if-match`, `when-match`, `dollar-symbol-p`, `prune-if-match-bodies-from-sub-lexical-scope` |
 | [Programs That Program](#programs-that-program) | `dlambda`, `nlet-tail` |
-| [Anaphoric Macros](#anaphoric-macros) | `aif`, `alambda`, `it`, `self`, `` \|#`-reader\| ``, `alet%`, `alet`, `this`, `let-binding-transform` |
+| [Anaphoric Macros](#anaphoric-macros) | `aif`, `alambda`, `it`, `self`, <code>&#124;#&#96;-reader&#124;</code>, `alet%`, `alet`, `this`, `let-binding-transform` |
 | [Pandoric Macros](#pandoric-macros) | `pandoriclet`, `pandoriclet-get`, `pandoriclet-set`, `get-pandoric`, `with-pandoric`, `pandoric-hotpatch`, `pandoric-recode`, `plambda`, `pandoric-eval` |
-| [Efficiency](#efficiency) | `\|#f-reader\|`, `fast-progn`, `safe-progn`, `fformat` |
+| [Efficiency](#efficiency) | <code>&#124;#f-reader&#124;</code>, `fast-progn`, `safe-progn`, `fformat` |
 | [Tlists](#tlists) | `make-tlist`, `tlist-left`, `tlist-right`, `tlist-empty-p`, `tlist-add-left`, `tlist-add-right`, `tlist-rem-left`, `tlist-update` |
 | [Sorting Networks](#sorting-networks) | `build-batcher-sn`, `sortf` |
 
@@ -253,7 +254,7 @@ backquote and the library's read macros: `#"`, `#>`, `#~`,
 ;; => T
 ```
 
-### |#"-reader|
+### `|#"-reader|`
 
 **Kind:** read macro, on `#"`. **Syntax:** `#"text"#`
 
@@ -271,7 +272,7 @@ terminator, and the string runs from the next line to that terminator.
 ;; => "say \"hi\" \\o/"
 ```
 
-### |#~-reader|
+### `|#~-reader|`
 
 **Kind:** read macro, on `#~`. **Syntax:** `#~m/regex/[modifiers]` or `#~s/regex/replacement/`
 
@@ -498,7 +499,7 @@ can refer to it, as the example of `aif` does.
 The name `alambda` gives the function it returns, as in the example of
 `alambda`.
 
-### |#\`-reader|
+### `` |#`-reader| ``
 
 **Kind:** read macro, on <code>#`</code>. **Syntax:** <code>#`template</code> or <code>#N`template</code>
 
@@ -724,7 +725,7 @@ standing for the lexical variable of that name around the call.
 
 ## Efficiency
 
-### |#f-reader|
+### `|#f-reader|`
 
 **Kind:** read macro, on `#f`. **Syntax:** `#f` or `#Nf`
 

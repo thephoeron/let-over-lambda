@@ -1,7 +1,10 @@
 # What Differs from the Book
 
-[_Let Over Lambda_][BOOK] explains every operator this library exports, and
-the whole book is free to read online, as [HTML][TOC] and as a [PDF][PDF].
+[_Let Over Lambda_][BOOK] explains the operators this library takes from it,
+and the whole book is free to read online, as [HTML][TOC] and as a
+[PDF][PDF]. The operators that came later, such as `if-match` and `defun!`,
+are covered under [Names Added Since the Book](#names-added-since-the-book)
+and in the [API reference](api-reference.md).
 This page covers only where the library differs from the code in the book,
 so that the book's explanations and examples can be used with it.
 

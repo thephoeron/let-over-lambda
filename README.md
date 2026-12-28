@@ -7,7 +7,7 @@
 
 Doug Hoyte's "Production" version of macros from Let Over Lambda, including community updates; available from Quicklisp.
 
-> **The book is free to read online.** Doug Hoyte has made the whole of _Let Over Lambda_ free to read on [letoverlambda.com](https://letoverlambda.com/), as [HTML](https://letoverlambda.com/index.cl/toc) and as a [PDF](https://letoverlambda.com/lol.pdf). It is the guide to these macros.
+> **The book is free to read online.** Doug Hoyte has made the whole of _Let Over Lambda_ free to read on [letoverlambda.com](https://letoverlambda.com/), as [HTML](https://letoverlambda.com/index.cl/toc) and as a [PDF](https://letoverlambda.com/lol.pdf). It explains the macros this library takes from it.
 
 ## Installing
 
@@ -23,7 +23,7 @@ Quicklisp's dist of 2026-12-26 ships version 1.1.0 (its archive of 2023-10-21). 
 
 ## Usage
 
-The book explains every operator. To use the library's read macros, select its readtable in each file that uses them, after `in-package`:
+The book explains the operators this library takes from it, and the user manual covers the rest. To use the library's read macros, select its readtable in each file that uses them, after `in-package`:
 
 ```lisp
 (defpackage #:lol-user
@@ -32,12 +32,12 @@ The book explains every operator. To use the library's read macros, select its r
 (named-readtables:in-readtable lol:lol-syntax)
 ```
 
-The [user manual](docs/index.md) covers only what differs from the book, and has an [API reference](docs/api-reference.md) with an entry for each of the 56 exported names, a tested example and a link to the section of the book that explains it. The differences that matter most when following the book:
+The [LET-OVER-LAMBDA User Manual](https://thephoeron.github.io/let-over-lambda/) covers only what differs from the book, and has an [API reference](https://thephoeron.github.io/let-over-lambda/api-reference.html) with an entry for each of the 56 exported names, a tested example and a link to the section of the book that explains it, where there is one. Its sources are in [`docs/`](docs/index.md). The differences that matter most when following the book:
 
 - **The readtable:** the library doesn't change the global readtable as the book's code does. Its read macros are in the named readtable `lol:lol-syntax`, also named `:lol-syntax`, whose backquote is [fare-quasiquote](https://github.com/fare/fare-quasiquote)'s.
 - **`#~m` returns strings:** it calls `cl-ppcre:scan-to-strings`, not `cl-ppcre:scan`, so a match gives the matched text and the captured groups, which `if-match` binds to `$1`, `$2` and so on.
 - **Additions:** `if-match`, `when-match`, `defun!`, `#~m` modifiers and nesting `#"` strings come from Doug Hoyte's production code or later contributors, not the book.
-- **Faults fixed:** in `fformat`, `fact`, `choose`, `defmacro/g!`, `#>`, `nlet-tail` and `sortf`, among others; see [What Differs from the Book](docs/differences.md) and the [changelog](CHANGELOG.md).
+- **Faults fixed:** in `fformat`, `fact`, `choose`, `defmacro/g!`, `#>`, `nlet-tail` and `sortf`, among others; see [What Differs from the Book](https://thephoeron.github.io/let-over-lambda/differences.html) and the [changelog](CHANGELOG.md).
 
 ```lisp
 (funcall #~m/b(.)/ "abc")
@@ -48,7 +48,7 @@ The [user manual](docs/index.md) covers only what differs from the book, and has
 ;; => ("ada" "example")
 ```
 
-On LispWorks 8.1.2, compiled code that calls a `dlambda` form where it is written, as in `(funcall (dlambda (:a () 1)) :b 2)`, passes the wrong arguments: the compiler binds a `&rest` variable to the first argument alone when a `lambda` form wrapped in a `let` is called in place, and `dlambda` expands to one. Keep the closure in a global variable, or call it through a function declared `notinline`; the [manual](docs/differences.md#lispworks-812) has the details.
+On LispWorks 8.1.2, compiled code that calls a `dlambda` form where it is written, as in `(funcall (dlambda (:a () 1)) :b 2)`, passes the wrong arguments: the compiler binds a `&rest` variable to the first argument alone when a `lambda` form wrapped in a `let` is called in place, and `dlambda` expands to one. Keep the closure in a global variable, or call it through a function declared `notinline`; the [manual](https://thephoeron.github.io/let-over-lambda/differences.html#lispworks-812) has the details.
 
 ## Tests
 

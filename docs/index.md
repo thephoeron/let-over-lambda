@@ -7,10 +7,11 @@ this repository's contributors since 2013.
 
 > **The book is free to read online.** Doug Hoyte has made the whole of
 > _Let Over Lambda_ available on its site, as [HTML][TOC] and as a
-> [PDF][PDF]. The book is the guide to these macros, and this manual
-> doesn't repeat it: it covers how the library differs from the book's code,
-> and gives a reference entry for each exported name, with a link to the
-> section of the book that explains it.
+> [PDF][PDF]. The book explains the macros the library takes from it, and
+> this manual doesn't repeat it: it covers how the library differs from the
+> book's code, including the names added since, and gives a reference entry
+> for each exported name, with a link to the section of the book that
+> explains it where there is one.
 
 | Page | Covers |
 |---|---|
