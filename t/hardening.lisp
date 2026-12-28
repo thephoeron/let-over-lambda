@@ -61,7 +61,8 @@
 (deftest dlambda-without-a-default
     (:suite hardening
      :claim "A DLAMBDA with no T clause returns NIL for a key it lacks")
-  (expect-equal nil (funcall (lol:dlambda (:a () 1)) :b 2)))
+  ;; Through CALL-CLOSURE, as LispWorks 8.1.2 compiles the direct call wrongly.
+  (expect-equal nil (call-closure (lol:dlambda (:a () 1)) :b 2)))
 
 (deftest pandoric-readers-hand-out-no-internals
     (:suite hardening

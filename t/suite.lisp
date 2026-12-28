@@ -117,6 +117,15 @@ IF-MATCH interns its $N symbols in the current package."
   (let ((*package* (find-package :let-over-lambda-test)))
     (eval (lol-read string))))
 
+(declaim (notinline call-closure))
+(defun call-closure (function &rest arguments)
+  "Apply FUNCTION to ARGUMENTS, out of line.  LispWorks 8.1.2's compiler binds
+a &REST variable to the first argument alone when a LAMBDA form wrapped in a
+LET is called where it is written.  DLAMBDA expands to such a form, so
+(FUNCALL (LOL:DLAMBDA ...) :B 2) goes wrong there; passing the closure
+through this function avoids that."
+  (apply function arguments))
+
 (defun lines (&rest strings)
   "STRINGS joined by linefeeds."
   (format nil (concatenate 'string "~{~A~^" (string +linefeed+) "~}") strings))
