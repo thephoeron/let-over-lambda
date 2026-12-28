@@ -32,6 +32,9 @@ These came with his production code, the version of the book's code in Antiweb, 
 - The readtable is named `lol:lol-syntax` again, the name the README and the exports give, as well as `:lol-syntax`, the name 1.1.0 gave it. In 1.1.0, `(named-readtables:in-readtable lol:lol-syntax)` signalled that no such readtable exists, and the library's own test suite could not start (issue 19).
 - `defun!`, added in 2015, declares the gensym variables it binds ignorable, as `defmacro/g!` now does (issue 18).
 
+### Known issues
+- LispWorks 8.1.2's compiler binds a `&rest` variable to the first argument alone when a `lambda` form wrapped in a `let` is called where it is written: compiled, `(funcall (let () (lambda (&rest args) args)) :b 2)` returns `:B` instead of `(:B 2)`. `dlambda` expands to such a form, so a compiled `(funcall (dlambda ...) key arg)` gets the wrong arguments there. Keep the closure in a global variable or call it through a function declared `notinline`. The test suite does the latter in the one test that called a `dlambda` in place. `dlambda` itself is unchanged.
+
 ## 1.1.0 (2023-08-02)
 
 Extend LOL-SYNTAX named-readtable to include FARE-QUASIQUOTE.

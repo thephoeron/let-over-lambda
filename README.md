@@ -72,6 +72,8 @@ The examples run in a package that uses LET-OVER-LAMBDA, whose nickname is `LOL`
 ;; => (:FOUND 1)
 ```
 
+On LispWorks 8.1.2, compiled code that calls a `dlambda` form where it is written, as in `(funcall (dlambda (:a () 1)) :b 2)`, passes the wrong arguments. The compiler binds a `&rest` variable to the first argument alone when a `lambda` form wrapped in a `let` is called in place, and `dlambda` expands to one: compiled, `(funcall (let () (lambda (&rest args) args)) :b 2)` returns `:B` there, not `(:B 2)`. Evaluated code is right, and so is a call that doesn't sit where the form is written. To stay clear of it, keep the closure in a global variable, as `*counter*` does above, or pass it to a function declared `notinline` that calls it.
+
 **Pandoric closures.** A closure made with `pandoriclet` lets `get-pandoric` read and set its variables from outside:
 
 ```lisp
@@ -140,7 +142,7 @@ GitHub Actions runs them on Linux for every push and pull request that changes L
 | Clasp | 3.0.1-432 (developers' nightly package) | passes |
 | CLISP | 2.49.93+ (Ubuntu 24.04 package) | passes |
 | CMUCL | 21f | not tested: named-readtables doesn't load on it ([issue 21](https://github.com/thephoeron/let-over-lambda/issues/21)) |
-| LispWorks | 8.1 | not run in CI |
+| LispWorks | 8.1 | not run in CI; see the note on `dlambda` under [Usage](#usage) for 8.1.2 |
 
 ## News
 
