@@ -19,6 +19,7 @@
 
 ;;; Each break is (DESCRIPTION FORM TEST-NAMES).  FORM is evaluated in the
 ;;; child, in CL-USER, after the library is loaded and before the tests are
+;;; compiled; a FORM written (:AFTER-TESTS FORM) is evaluated after they are
 ;;; compiled.  A break that redefines a function the library declaims inline
 ;;; declaims it NOTINLINE first: inlining the redefinition into the tests
 ;;; trips a failed AVER in SBCL 2.6.11's compiler.  Readers are broken in the
@@ -28,7 +29,7 @@
 (defparameter *breaks*
   '(;; The package, the systems and the readtable
     ("FACT is no longer exported"
-     (unexport 'lol:fact :let-over-lambda)
+     (:after-tests (unexport 'lol:fact :let-over-lambda))
      ("EXPORTS-ARE-THE-PUBLISHED-API"))
     ("a 63rd symbol is exported"
      (export (intern "EXTRA" :let-over-lambda) :let-over-lambda)
@@ -42,6 +43,28 @@
     ("the readtable named LOL:LOL-SYNTAX is gone (1.1.0, issue 19)"
      (named-readtables:unregister-readtable 'lol:lol-syntax)
      ("READTABLE-HAS-BOTH-NAMES"))
+    ("CHOOSE loses its definition, as from 2013 to 1.1.1"
+     (fmakunbound 'lol:choose)
+     ("RESTORED-EXPORTS-ARE-FUNCTIONS"))
+    ;; FACT and CHOOSE
+    ("FACT of 0 is 2"
+     (let ((original (fdefinition 'lol:fact)))
+       (setf (fdefinition 'lol:fact)
+             (lambda (x) (if (eql x 0) 2 (funcall original x)))))
+     ("FACT-AND-CHOOSE-KNOWN-ANSWERS" "FACT-IS-A-PRODUCT"))
+    ("FACT returns 1 for a negative argument"
+     (let ((original (fdefinition 'lol:fact)))
+       (setf (fdefinition 'lol:fact)
+             (lambda (x) (if (and (integerp x) (minusp x)) 1 (funcall original x)))))
+     ("FACT-AND-CHOOSE-REFUSE-BAD-ARGUMENTS"))
+    ("CHOOSE leaves out (N-R)!"
+     (defun lol:choose (n r) (/ (lol:fact n) (lol:fact r)))
+     ("FACT-AND-CHOOSE-KNOWN-ANSWERS" "CHOOSE-FOLLOWS-PASCALS-RULE"))
+    ("CHOOSE returns 0 for R greater than N"
+     (let ((original (fdefinition 'lol:choose)))
+       (setf (fdefinition 'lol:choose)
+             (lambda (n r) (if (and (integerp n) (integerp r) (> r n)) 0 (funcall original n r)))))
+     ("FACT-AND-CHOOSE-REFUSE-BAD-ARGUMENTS"))
     ;; Strings, symbols and lists
     ("MKSTR prints with PRIN1"
      (defun lol:mkstr (&rest args)
@@ -356,6 +379,19 @@
        (declare (ignore form))
        (list* 'format stream fmt (butlast args)))
      ("FFORMAT-AGREES-WITH-FORMAT"))
+    ("FFORMAT's compiler macro passes the destination to FORMATTER as its stream, as the book's did"
+     (define-compiler-macro lol:fformat (&whole form &optional stream (fmt nil fmt-p) &rest args)
+       (cond ((not (and fmt-p (stringp fmt))) form)
+             (stream (list* 'funcall (list 'formatter fmt) stream args))
+             (t (let ((g (gensym)))
+                  (list 'with-output-to-string (list g)
+                        (list* 'funcall (list 'formatter fmt) g args))))))
+     ("FFORMAT-COMPILED-DESTINATIONS"))
+    ("FFORMAT's compiler macro leaves every call as it is"
+     (define-compiler-macro lol:fformat (&whole form &rest args)
+       (declare (ignore args))
+       form)
+     ("FFORMAT-COMPILES-LITERAL-CONTROL-STRINGS"))
     ;; Tlists and sorting
     ("TLIST-ADD-LEFT leaves the right end of an empty tlist unset"
      (progn
@@ -396,6 +432,27 @@
                                        (list 'setf pa b pb a)))))
                        (lol:build-batcher-sn (length places))))))
      ("SORTF-KNOWN-ANSWERS" "SORTF-SORTS-ANY-LIST"))
+    ;; The IF-MATCH pruner
+    ("the pruner keeps the bodies and drops the match forms, as before issue 3"
+     (defun lol:prune-if-match-bodies-from-sub-lexical-scope (tree)
+       (if (consp tree)
+           (if (or (eq (car tree) 'lol:if-match) (eq (car tree) 'lol:when-match))
+               (cddr tree)
+               (cons (lol:prune-if-match-bodies-from-sub-lexical-scope (car tree))
+                     (lol:prune-if-match-bodies-from-sub-lexical-scope (cdr tree))))
+           tree))
+     ("PRUNER-KNOWN-ANSWERS" "PRUNER-LEAVES-OTHER-TREES-ALONE"))
+    ("the pruner drops the ELSE part of an IF-MATCH"
+     (let ((original (fdefinition 'lol:prune-if-match-bodies-from-sub-lexical-scope)))
+       (setf (fdefinition 'lol:prune-if-match-bodies-from-sub-lexical-scope)
+             (lambda (tree)
+               (if (and (consp tree) (eq (car tree) 'lol:if-match) (consp (cdr tree)) (consp (cddr tree)))
+                   (list (car tree) (funcall original (cadr tree)))
+                   (funcall original tree)))))
+     ("PRUNER-KNOWN-ANSWERS" "PRUNER-LEAVES-OTHER-TREES-ALONE"))
+    ("the pruner does not walk into nested forms"
+     (defun lol:prune-if-match-bodies-from-sub-lexical-scope (tree) (copy-tree tree))
+     ("PRUNER-KNOWN-ANSWERS" "PRUNER-LEAVES-OTHER-TREES-ALONE"))
     ;; IF-MATCH and WHEN-MATCH
     ("IF-MATCH binds $N to capture N+1"
      (let ((original (macro-function 'lol:if-match)))
@@ -449,14 +506,20 @@ record the break."
 
 (defun child-script (break-form test-names)
   "Evals for a child SBCL: load, break, compile the tests, run TEST-NAMES,
-print each verdict."
-  (let ((*package* (find-package :cl-user)))
+print each verdict.  A BREAK-FORM of the form (:AFTER-TESTS FORM) runs FORM
+after the tests are compiled instead, for a break that would stop them
+compiling, such as an unexported symbol they name."
+  (let* ((*package* (find-package :cl-user))
+         (after (and (consp break-form) (eq (first break-form) :after-tests)))
+         (break-eval (format nil "(handler-bind ((warning (function muffle-warning))) ~S)"
+                             (if after (second break-form) break-form))))
     (append (child-setup)
-            (list (format nil "(handler-bind ((warning (function muffle-warning))) ~S)" break-form))
+            (unless after (list break-eval))
             (child-load-tests)
+            (when after (list break-eval))
             (list (format nil "(dolist (name (quote ~S))
   (let ((test (find-symbol name \"LET-OVER-LAMBDA-TEST\")))
-    (format t \"~~&VERDICT ~~A ~~A~~%\" name
+    (format t \"~~%VERDICT ~~A ~~A~~%\" name
             (cl-falsify:result-verdict
              (first (cl-falsify:report-results (cl-falsify:run test :print nil)))))))" test-names)
                   "(uiop:quit 0)"))))
