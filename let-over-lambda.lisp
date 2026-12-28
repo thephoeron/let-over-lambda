@@ -31,14 +31,34 @@
 ;; - Cheap hacks to support new Backquote implementation in SBCL v1.2.2
 
 ;; Modifications by Claude (Anthropic), orchestrated by "the Phoeron"
-;; Colin J.E. Lupton, 2026 (version 1.1.1; see CHANGELOG.md):
-;; - The readtable is named LOL:LOL-SYNTAX again, as well as :LOL-SYNTAX
-;; - DEFMACRO/G! and DEFUN! declare their gensym variables ignorable
-;; - #> ends at its terminator when the source has CR LF line endings
-;; - NLET-TAIL no longer binds a variable it never uses
-;; - #~ reads to the end of the text without END-OF-FILE
-;; - SORTF's template has no #n= labels, so it reads on CLISP
+;; Colin J.E. Lupton, 2026 (version 1.2.0; see CHANGELOG.md):
+;; - FACT and CHOOSE are restored from the book (chapter 1)
+;; - PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE is restored from the
+;;   production code, with the corrections in issue 3
 ;; - Docstrings on the exported definitions
+;; Faults fixed in the book's code (lol-orig.lisp):
+;; - FFORMAT's compiler macro passed the destination to a FORMATTER
+;;   function as its stream, so compiled calls with destination T, a
+;;   string, or NIL only at run time did not do what FORMAT does; it now
+;;   expands to FORMAT with a FORMATTER function as the control
+;; - FACT never returned for an argument that is not a non-negative
+;;   integer, nor CHOOSE for R greater than N; both now signal TYPE-ERROR
+;; - DEFMACRO/G! bound gensyms a body might not use; it now declares them
+;;   ignorable
+;; - #> kept the CR of a CR LF line in its terminator and read on to the
+;;   end of the file; it now drops the CR
+;; - NLET-TAIL bound a loop variable it never used; it no longer does
+;; - SORTF's template used #1= and #2= labels, which fare-quasiquote can't
+;;   expand on CLISP; it now repeats the places, with the same expansion
+;; Faults fixed in the production code:
+;; - #~ signalled END-OF-FILE when the text ended after the expression; it
+;;   now reads to the end of the text
+;; - PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE kept the bodies of nested
+;;   IF-MATCH and WHEN-MATCH forms and dropped their match forms; it now
+;;   drops the bodies and walks the match forms and ELSE parts (issue 3)
+;; Faults fixed in later changes to this repository:
+;; - The readtable is named LOL:LOL-SYNTAX again, as well as :LOL-SYNTAX
+;; - DEFUN! declares its gensym variables ignorable
 
 ;; Safety feature for SBCL>=v1.2.2
 #+sbcl
