@@ -363,11 +363,30 @@
 
 (deftest fformat-compiled-destinations
     (:suite known-answers
-     :pending "The compiler macro calls the FORMATTER function with the destination as its stream, so compiled code with destination T writes outside *STANDARD-OUTPUT*, and a run-time NIL writes instead of returning a string; fixing it changes the output of compiled calls, so it waits for the maintainer's decision"
-     :claim "Compiled FFORMAT with destination T, or a variable that is NIL at run time, does what FORMAT does")
-  (expect-equal "hi1" (with-output-to-string (*standard-output*)
-                        (funcall (compile nil '(lambda () (lol:fformat t "hi~A" 1))))))
-  (expect-equal "hi1" (funcall (compile nil '(lambda (s) (lol:fformat s "hi~A" 1))) nil)))
+     :claim "Compiled FFORMAT with destination T, a string with a fill pointer, or a variable that is NIL at run time, does what FORMAT does (the book's compiler macro wrote elsewhere or failed)")
+  (let ((to-t (compile nil '(lambda () (lol:fformat t "hi~A" 1))))
+        (funcall-to-t (compile nil '(lambda () (funcall #'lol:fformat t "hi~A" 1)))))
+    (expect-equal "hi1" (with-output-to-string (*standard-output*) (funcall to-t))
+                  :description "compiled before the output is captured, as ECL's COMPILE writes notes")
+    (expect-equal "hi1" (with-output-to-string (*standard-output*) (funcall funcall-to-t))))
+  (expect-equal "hi1" (funcall (compile nil '(lambda (s) (lol:fformat s "hi~A" 1))) nil))
+  (let ((buffer (make-array 0 :element-type 'character :adjustable t :fill-pointer 0)))
+    (expect-equal nil (funcall (compile nil '(lambda (b) (lol:fformat b "hi~A" 1))) buffer))
+    (expect-equal "hi1" (coerce buffer 'simple-string)))
+  (expect-equal "hi1" (funcall (compile nil '(lambda () (lol:fformat nil (quote "hi~A") 1))))
+                :description "a quoted control string, which the book's compiler macro passed to FORMATTER"))
+
+(deftest fformat-compiles-literal-control-strings
+    (:suite known-answers
+     :claim "FFORMAT's compiler macro turns a literal control string into a FORMATTER function and leaves any other call as it is")
+  (let ((expander (compiler-macro-function 'lol:fformat)))
+    (expect expander "FFORMAT has a compiler macro")
+    (let ((expansion (funcall expander '(lol:fformat nil "~A" x) nil)))
+      (expect-equal 'format (first expansion))
+      (expect-equal '(formatter "~A") (third expansion)))
+    (dolist (form '((lol:fformat nil control x) (lol:fformat nil) (lol:fformat)))
+      (expect (eq form (funcall expander form nil)) (format nil "~S is left as it is" form)))))
+
 
 ;;; Tlists and sorting
 

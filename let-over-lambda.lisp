@@ -561,22 +561,20 @@ those names around the call."
   `(locally #0f ,@body))
 
 (defun fformat (&rest all)
-  "FORMAT, whose compiler macro turns a constant control string into a
+  "FORMAT, whose compiler macro turns a literal control string into a
 FORMATTER function at compile time."
   (apply #'format all))
 
 (define-compiler-macro fformat
                        (&whole form
-                        stream fmt &rest args)
-  (if (constantp fmt)
-    (if stream
-      `(funcall (formatter ,fmt)
-         ,stream ,@args)
-      (let ((g!stream (gensym "stream")))
-        `(with-output-to-string (,g!stream)
-           (funcall (formatter ,fmt)
-             ,g!stream ,@args))))
+                        &optional stream (fmt nil fmt-p) &rest args)
+  "Compile a call whose control string is a literal string into a call of
+FORMAT with a FORMATTER function, which writes to or returns for any
+destination as FORMAT does; leave any other call as it is."
+  (if (and fmt-p (stringp fmt))
+    `(format ,stream (formatter ,fmt) ,@args)
     form))
+
 
 (declaim (inline make-tlist tlist-left
                  tlist-right tlist-empty-p))
