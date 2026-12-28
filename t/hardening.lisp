@@ -14,6 +14,18 @@
   (expect-signals error (lol:let-binding-transform '(a 1)))
   (expect-signals error (lol:build-batcher-sn 0)))
 
+(deftest fact-and-choose-refuse-bad-arguments
+    (:suite hardening
+     :claim "FACT and CHOOSE signal a TYPE-ERROR for an argument that is not a non-negative integer, and CHOOSE for R greater than N, where the book's versions never return")
+  (expect-signals type-error (lol:fact -1))
+  (expect-signals type-error (lol:fact 3/2))
+  (expect-signals type-error (lol:fact 2.0))
+  (expect-signals type-error (lol:fact 'x))
+  (expect-signals type-error (lol:choose 3 4))
+  (expect-signals type-error (lol:choose -1 0))
+  (expect-signals type-error (lol:choose 4 -1))
+  (expect-signals type-error (lol:choose 4.0 2)))
+
 (deftest bad-syntax-signals-errors
     (:suite hardening
      :claim "#4f, an unknown #~ mode and text that ends inside #\"...\"# or a here-document signal errors; the last two END-OF-FILE")

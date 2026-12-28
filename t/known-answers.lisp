@@ -34,10 +34,19 @@
 
 (deftest unbound-exports-are-defined
     (:suite known-answers
-     :pending "FACT, CHOOSE and PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE are exported but have no definition; defining them adds to the API, so it waits for the maintainer's decision"
+     :pending "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE is exported but has no definition yet"
      :claim "Every exported name other than the readtable and the anaphors names a function")
   (dolist (name +unbound-exports+)
     (expect (fboundp (lol-symbol name)) name)))
+
+(deftest fact-and-choose-known-answers
+    (:suite known-answers
+     :claim "FACT and CHOOSE, restored from chapter 1 of the book, give the textbook values")
+  (expect-equal '(1 1 2 6 24 120 3628800) (mapcar #'lol:fact '(0 1 2 3 4 5 10)))
+  (expect-equal 2432902008176640000 (lol:fact 20))
+  (expect-equal '(1 5 10 10 5 1) (loop for r from 0 to 5 collect (lol:choose 5 r)))
+  (expect-equal 1 (lol:choose 0 0))
+  (expect-equal 100891344545564193334812497256 (lol:choose 100 50)))
 
 (deftest versions-agree
     (:suite known-answers

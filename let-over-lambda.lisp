@@ -110,6 +110,25 @@ On SBCL it also looks inside the comma objects of its backquote syntax."
     (symb "G!"
           (subseq (symbol-name s) 2))))
 
+(defun fact (x)
+  "The factorial of the non-negative integer X.  Signal a TYPE-ERROR for any
+other X."
+  (check-type x (integer 0))
+  (if (= x 0)
+    1
+    (* x (fact (- x 1)))))
+
+(defun choose (n r)
+  "The number of ways to choose R things from N, the binomial coefficient, for
+non-negative integers R no greater than N.  Signal a TYPE-ERROR otherwise."
+  (check-type n (integer 0))
+  (check-type r (integer 0))
+  (unless (<= r n)
+    (error 'type-error :datum r :expected-type `(integer 0 ,n)))
+  (/ (fact n)
+     (fact (- n r))
+     (fact r)))
+
 (defmacro defmacro/g! (name args &rest body)
   "Define a macro as DEFMACRO does, binding each G!NAME symbol in BODY to a
 fresh GENSYM, so that the expansion can use it without capturing a variable.

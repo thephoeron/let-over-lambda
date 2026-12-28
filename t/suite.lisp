@@ -49,8 +49,8 @@
   "The names of the symbols LET-OVER-LAMBDA 1.1.0 exports.")
 
 (defparameter +unbound-exports+
-  '("FACT" "CHOOSE" "PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE")
-  "Exported names that no definition goes with in 1.1.0 or 1.1.1.")
+  '("PRUNE-IF-MATCH-BODIES-FROM-SUB-LEXICAL-SCOPE")
+  "Exported names that no definition goes with yet.")
 
 (defparameter +non-operator-exports+
   '("LOL-SYNTAX" "IT" "THIS" "SELF")

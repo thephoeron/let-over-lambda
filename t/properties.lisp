@@ -8,6 +8,28 @@
 
 ;;; Lists and symbols
 
+(deftest choose-follows-pascals-rule
+    (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
+     :claim "CHOOSE is symmetric, follows Pascal's rule, and agrees with FACT: C(n,r) = C(n,n-r) = C(n-1,r-1) + C(n-1,r) = n!/(r!(n-r)!)")
+  (with-factors ((n (integers 1 60))
+                 (k (integers 0 60)))
+    (let ((r (mod k (1+ n))))
+      (observe :edge (or (= r 0) (= r n)))
+      (expect-equal (lol:choose n r) (lol:choose n (- n r)))
+      (expect-equal (/ (lol:fact n) (* (lol:fact r) (lol:fact (- n r))))
+                    (lol:choose n r))
+      (when (< 0 r n)
+        (expect-equal (lol:choose n r)
+                      (+ (lol:choose (1- n) (1- r)) (lol:choose (1- n) r)))))))
+
+(deftest fact-is-a-product
+    (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
+     :claim "FACT of N is N times FACT of N-1, and agrees with a loop")
+  (with-factors ((n (integers 1 200)))
+    (expect-equal (* n (lol:fact (1- n))) (lol:fact n))
+    (expect-equal (loop with p = 1 for i from 2 to n do (setf p (* p i)) finally (return p))
+                  (lol:fact n))))
+
 (deftest group-partitions-its-list
     (:suite properties :trials 150 :evidence (:max-failure-rate 1/50)
      :claim "GROUP's sublists append to the list, every one but the last has N elements, and the last has 1 to N")
