@@ -21,7 +21,7 @@ A maintenance release: bug fixes, with the public API and the results of every e
 - GitHub Actions CI on six Lisps (SBCL, CCL, ECL, ABCL, Clasp and CLISP), with the Quicklisp systems that depend on LET-OVER-LAMBDA loaded on SBCL. CMUCL 21f is left out, as named-readtables no longer loads on it (issue 21). The Travis CI and CircleCI configurations are gone, as those services no longer run them.
 
 ### Notes
-- `fact`, `choose` and `prune-if-match-bodies-from-sub-lexical-scope` are exported but have no definition, as in 1.1.0.
+- `fact`, `choose` and `prune-if-match-bodies-from-sub-lexical-scope` are exported but have no definition, as in 1.1.0. `fact` and `choose` are in chapter 1 of Doug Hoyte's original code for the book ([lol-orig.lisp](https://letoverlambda.com/lol-orig.lisp)) but were never brought into this repository. `prune-if-match-bodies-from-sub-lexical-scope` came with his later production code, imported in 2013, and was removed in 2015 when `if-match` was rewritten.
 
 ## 1.1.0 (2023-08-02)
 

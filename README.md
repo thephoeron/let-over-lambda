@@ -9,6 +9,8 @@ Doug Hoyte's "Production" version of macros from Let Over Lambda, including comm
 
 Read more about the book and code at: http://letoverlambda.com
 
+Doug Hoyte has made the whole book free to read online, as [HTML](https://letoverlambda.com/index.cl/toc) and as a [PDF](https://letoverlambda.com/lol.pdf).
+
 ## Installing
 
 LET-OVER-LAMBDA is in [Quicklisp](https://www.quicklisp.org/beta/):
